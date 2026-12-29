@@ -1,0 +1,50 @@
+# --- Secrets & credentials: never commit these ---
+.env
+etsy_token.json
+etsy_pkce.json
+etsy_auth_code.json
+
+# --- This shop's own data, AI-generated reports and exports ---
+# (real listing ids, prices, shop/artist name — not code)
+*.csv
+shop_memory/
+listing_health_reports/
+optimization_reports/
+manager_logs/
+photo_ranking_reports/
+system_logs/
+title_tools/processed_titles.json
+generated_titles.json
+photo_style_rules.txt
+*_report.txt
+*_report.json
+draft_payload_preview.json
+draft_service_report.json
+generated_content.json
+photo_flow_report.json
+video_flow_report.json
+etsy_draft_result.json
+
+# --- Product photos / video the program reads or creates ---
+# (real photos of the shop's products — not code)
+etsy_photos_original/
+etsy_photos_fixed/
+etsy_photos_styled/
+prepared_photos/
+ready_photos/
+uploaded_photos/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.mp4
+*.mov
+
+# --- Local Claude Code assistant config (personal machine paths) ---
+.claude/
+
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
