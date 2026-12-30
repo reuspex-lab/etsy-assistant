@@ -23,6 +23,35 @@ Point it at a few product photos (and, optionally, a short video) plus a short W
 
 The same codebase also includes a set of tools for managing an *existing* shop: listing health checks, automatic SEO/tag/title optimization, competitor photo analysis, and a scheduler that can run the whole AI cycle by itself.
 
+## How it works
+
+```
+Photos (+ optional video) + .docx item description
+        │
+        ▼
+create_new_product_from_draft.py
+  read the draft  →  process and rank photos  →  resize video
+        │
+        ▼
+OpenAI writes title, description, tags, materials
+(matching the style of the shop's existing listings)
+        │
+        ▼
+Etsy API: new DRAFT listing + images  →  product_report.md
+        │
+        ▼
+master_ai_cycle.py (existing shop)
+  health check → auto-optimize → SEO / tags → scheduling
+  → shop memory → AI decisions → plan of actions (JSON reports)
+        │
+        ▼
+Update scripts you run yourself (etsy_update_all.py,
+etsy_update_tags_all.py, apply_generated_titles.py, ...)
+  write the chosen titles, tags, materials, photos to Etsy
+```
+
+Nothing is published automatically: new listings are created as Etsy **drafts**, and you publish them yourself in Etsy. `master_ai_cycle.py` only analyses the shop and writes its plan to local report files; changes to live listings happen only when you run one of the update scripts.
+
 ## Requirements
 
 - Python 3.11+
@@ -48,6 +77,16 @@ The same codebase also includes a set of tools for managing an *existing* shop: 
    ```
 
    `.env` is listed in `.gitignore` — it stays on your machine and is never committed.
+
+   | Variable | What it is |
+   |---|---|
+   | `ETSY_API_KEY` | Keystring of your Etsy Open API v3 app |
+   | `ETSY_SHARED_SECRET` | Shared secret of the same app |
+   | `SHOP_NAME` | Your shop name as it appears in the shop URL |
+   | `REDIRECT_URI` | OAuth redirect registered for the app; `http://localhost:8000/redirect` matches `oauth_server.py` |
+   | `OPENAI_API_KEY` | Your OpenAI API key |
+
+   Several scripts (`show_listings.py`, `export_listings.py`, `check_etsy_connection.py`, `apply_generated_titles.py`, `etsy_upload_gallery.py`) still have the author's numeric `SHOP_ID` written at the top. Run `python get_shop_id.py` to find yours and replace it there. Some AI prompts also mention the author's studio by name; change them to describe your own shop.
 
 3. Authorize the app with your own Etsy shop (one-time OAuth / PKCE flow):
 
@@ -77,7 +116,9 @@ The same codebase also includes a set of tools for managing an *existing* shop: 
 python master_ai_cycle.py
 ```
 
-runs the full pipeline over your live listings: health check → auto-optimize → SEO/tags → scheduling → shop memory update → AI decisions → execution.
+runs the analysis pipeline over your live listings: health check → auto-optimize → SEO/tags → scheduling → shop memory update → AI decisions. It writes its findings and planned actions to local report files and does not change the shop.
+
+To apply changes to live listings, run the update scripts yourself, for example `etsy_update_all.py`, `etsy_update_tags_all.py`, `etsy_update_materials_all.py` or `apply_generated_titles.py`. Read what each one will change first.
 
 Individual tools can also be run on their own — for example `seo_optimizer.py`, `tag_generator.py`, `photo_ranking_engine.py`, or `listing_health_analyzer.py`.
 
